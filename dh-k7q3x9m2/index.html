@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="動画ほぞん">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10151f">
+<link rel="apple-touch-icon" href="https://solakoro.github.io/apple-touch-icon.png">
+<title>動画ほぞん</title>
+<style>
+:root{--bg:#10151f;--card:#1a2233;--line:#2b3750;--tx:#e8edf7;--sub:#8f9db8;--ac:#4aa3ff;--ng:#ff6b6b;--ok:#4cd39a}
+*{box-sizing:border-box}
+body{margin:0;-webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);background:var(--bg);color:var(--tx);font-family:"Yu Gothic UI","Meiryo",sans-serif;line-height:1.5}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}
+#usage{margin-left:auto;font-size:12px;color:var(--sub)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=search]{font-size:16px!important;flex:1;min-width:200px;background:#0d121b;border:1px solid var(--line);color:var(--tx);padding:10px 12px;border-radius:8px;font-size:15px}
+button,.btn{background:var(--ac);color:#06121f;border:0;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+button.sub{background:#26324a;color:var(--tx)}
+button.ng{background:var(--ng);color:#1d0a0a}
+button:disabled{opacity:.5;cursor:default}
+#drop{margin-top:10px;border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--sub);font-size:14px}
+#drop.on{border-color:var(--ac);color:var(--ac)}
+#msg{margin-top:10px;font-size:13px;min-height:20px;white-space:pre-wrap}
+.bar{height:6px;background:#0d121b;border-radius:4px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.tip{font-size:12px;color:var(--sub);margin-top:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;background:#000;cursor:pointer;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;right:6px;bottom:6px;background:#000a;padding:1px 6px;border-radius:4px;font-size:12px}
+.meta{padding:8px 10px;font-size:13px;flex:1}
+.meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta small{color:var(--sub);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{display:flex;gap:6px;padding:0 10px 10px}
+.act button{padding:6px 10px;font-size:12px;flex:1}
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
+#modal.on{display:flex}
+#modal .box{max-width:960px;width:100%}
+#modal video{width:100%;max-height:78vh;background:#000;border-radius:10px}
+#modal .cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+@media (max-width:600px){
+  main{padding:10px}
+  #grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  button,.btn{padding:12px 16px;font-size:15px}
+  .act button{padding:9px 4px;font-size:12px}
+  #getBtn{flex:1 1 100%}
+  #drop .dd{display:none}
+  .btn.big{display:block!important;padding:14px!important;font-size:16px}
+}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎞 動画ほぞん</h1>
+  <span id="usage"></span>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <input type="text" id="url" placeholder="動画ファイルのURL（例：https://…/sample.mp4）を貼り付け">
+      <button id="getBtn">保存する</button>
+    </div>
+    <div class="bar" id="bar"><i id="barin"></i></div>
+    <div id="drop"><span class="dd">ここに動画ファイルをドラッグ＆ドロップ ／ </span><label class="btn sub big" style="display:inline-block;padding:6px 12px">写真・ファイルから動画を選ぶ<input type="file" id="file" accept="video/*" multiple hidden></label></div>
+    <div id="msg"></div>
+    <div class="tip">
+      ・<b>スマホで使うとき</b>：Safari の共有ボタン →「ホーム画面に追加」しておくと、アプリのように開けて、保存した動画が自動で消されにくくなります。ネット上の動画は、先に端末へ保存（「ファイル」や「写真」に保存）してから、上のボタンで追加するのが確実です。<br>
+      ・保存できるのは、<b>動画ファイルそのもののURL（.mp4 / .webm など）</b>です。<br>
+      ・サイトによっては、ブラウザの制限（CORS）でURLから直接保存できません。その場合は、動画ファイルを別の方法でダウンロードしてから、上の「ファイルを選ぶ」で追加してください。<br>
+      ・YouTube・Instagram・TikTok など、保存を禁止している／コピー防止されたサイトの動画は、規約があるため扱えません。自分で撮影した動画や、保存が許可されている動画に使ってください。
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <input type="search" id="q" placeholder="名前で探す">
+      <button class="sub" id="sortBtn">新しい順</button>
+    </div>
+  </section>
+
+  <div id="grid"></div>
+</main>
+
+<div id="modal">
+  <div class="box">
+    <div class="cap"><b id="mtitle"></b><button class="sub" id="mclose">閉じる ✕</button></div>
+    <video id="mv" controls playsinline></video>
+  </div>
+</div>
+
+<script>
+// ---------- IndexedDB ----------
+const DB = "douga-hozon", ST = "videos";
+function open() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: "id", autoIncrement: true });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(mode, fn) {
+  const db = await open();
+  return new Promise((res, rej) => {
+    const t = db.transaction(ST, mode), s = t.objectStore(ST), out = fn(s);
+    t.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error || new Error("保存に失敗しました（容量不足の可能性）"));
+  });
+}
+const dbAdd = rec => tx("readwrite", s => s.add(rec));
+const dbAll = () => tx("readonly", s => s.getAll());
+const dbGet = id => tx("readonly", s => s.get(id));
+const dbPut = rec => tx("readwrite", s => s.put(rec));
+const dbDel = id => tx("readwrite", s => s.delete(id));
+
+// ---------- 表示 ----------
+const $ = id => document.getElementById(id);
+const msg = (t, c) => { $("msg").textContent = t; $("msg").style.color = c || "var(--tx)"; };
+const fmtSize = b => b > 1e9 ? (b / 1e9).toFixed(2) + " GB" : b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : (b / 1e3).toFixed(0) + " KB";
+const fmtDur = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+let sortNew = true, urls = [];
+
+async function showUsage() {
+  if (!navigator.storage || !navigator.storage.estimate) return;
+  const e = await navigator.storage.estimate();
+  $("usage").textContent = "使用中 " + fmtSize(e.usage || 0) + " ／ 使える目安 " + fmtSize(e.quota || 0);
+}
+
+async function render() {
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  let list = await dbAll();
+  const q = $("q").value.trim().toLowerCase();
+  if (q) list = list.filter(v => v.name.toLowerCase().includes(q));
+  list.sort((a, b) => sortNew ? b.added - a.added : a.added - b.added);
+  const g = $("grid"); g.innerHTML = "";
+  if (!list.length) { g.innerHTML = '<div class="empty">まだ保存した動画がありません</div>'; showUsage(); return; }
+  for (const v of list) {
+    const d = document.createElement("div"); d.className = "item";
+    let th = "";
+    if (v.thumb) { const u = URL.createObjectURL(v.thumb); urls.push(u); th = `<img src="${u}" alt="">`; }
+    d.innerHTML = `<div class="thumb">${th}<span>${fmtDur(v.dur)}</span></div>
+      <div class="meta"><b></b><small></small></div>
+      <div class="act"><button class="sub r">名前</button><button class="sub s">書き出し</button><button class="ng x">削除</button></div>`;
+    d.querySelector("b").textContent = v.name;
+    d.querySelector("small").textContent = fmtSize(v.blob.size) + " ・ " + new Date(v.added).toLocaleDateString("ja-JP") + (v.src ? " ・ " + v.src : "");
+    d.querySelector(".thumb").onclick = () => play(v.id);
+    d.querySelector(".r").onclick = async () => { const n = prompt("新しい名前", v.name); if (n && n.trim()) { v.name = n.trim(); await dbPut(v); render(); } };
+    d.querySelector(".s").onclick = () => { const u = URL.createObjectURL(v.blob), a = document.createElement("a"); a.href = u; a.download = v.name.replace(/[\\/:*?"<>|]/g, "_") + extOf(v); a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+    d.querySelector(".x").onclick = async () => { if (confirm("「" + v.name + "」を削除しますか？（元に戻せません）")) { await dbDel(v.id); render(); } };
+    g.appendChild(d);
+  }
+  showUsage();
+}
+const extOf = v => { const t = v.blob.type; return t.includes("webm") ? ".webm" : t.includes("quicktime") ? ".mov" : t.includes("ogg") ? ".ogv" : ".mp4"; };
+
+// ---------- 再生 ----------
+let mUrl = null;
+async function play(id) {
+  const v = await dbGet(id);
+  mUrl = URL.createObjectURL(v.blob);
+  $("mv").src = mUrl; $("mtitle").textContent = v.name;
+  $("modal").classList.add("on"); $("mv").play().catch(() => {});
+}
+function closeM() { $("mv").pause(); $("mv").removeAttribute("src"); $("mv").load(); if (mUrl) URL.revokeObjectURL(mUrl); mUrl = null; $("modal").classList.remove("on"); }
+$("mclose").onclick = closeM;
+$("modal").onclick = e => { if (e.target.id === "modal") closeM(); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeM(); });
+
+// ---------- 保存 ----------
+function makeThumb(blob) {
+  return new Promise(res => {
+    const u = URL.createObjectURL(blob), v = document.createElement("video");
+    v.muted = true; v.preload = "metadata"; v.playsInline = true; v.src = u;
+    const done = (thumb, dur) => { URL.revokeObjectURL(u); res({ thumb, dur }); };
+    const t = setTimeout(() => done(null, 0), 8000);
+    v.onerror = () => { clearTimeout(t); done(null, 0); };
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 4); };
+    v.onseeked = () => {
+      clearTimeout(t);
+      const c = document.createElement("canvas"), w = 480, h = Math.round(w * (v.videoHeight / v.videoWidth || 9 / 16));
+      c.width = w; c.height = h; c.getContext("2d").drawImage(v, 0, 0, w, h);
+      c.toBlob(b => done(b, v.duration), "image/jpeg", .7);
+    };
+  });
+}
+async function saveBlob(blob, name, src) {
+  if (!blob.type.startsWith("video/")) {
+    if (blob.type.includes("text/html")) throw new Error("動画ではなく、ウェブページが返ってきました。動画ファイルそのもののURLを指定してください。");
+    if (!/\.(mp4|webm|mov|m4v|ogv)$/i.test(name)) throw new Error("動画ファイルではないようです（" + (blob.type || "種類不明") + "）。");
+    blob = new Blob([blob], { type: /webm/i.test(name) ? "video/webm" : "video/mp4" });
+  }
+  const { thumb, dur } = await makeThumb(blob);
+  await dbAdd({ name: name.replace(/\.[^.]+$/, ""), blob, thumb, dur, added: Date.now(), src });
+}
+async function fromFiles(files) {
+  let ok = 0;
+  for (const f of files) {
+    try { msg("保存中… " + f.name); await saveBlob(f, f.name, "ファイル"); ok++; }
+    catch (e) { msg("「" + f.name + "」を保存できませんでした：" + e.message, "var(--ng)"); return; }
+  }
+  msg(ok + " 本を保存しました。", "var(--ok)"); render();
+}
+async function fromUrl() {
+  const raw = $("url").value.trim();
+  if (!/^https?:\/\//i.test(raw)) { msg("http:// か https:// で始まるURLを入れてください。", "var(--ng)"); return; }
+  $("getBtn").disabled = true; $("bar").style.display = "block"; $("barin").style.width = "0";
+  try {
+    msg("ダウンロード中…");
+    const r = await fetch(raw);
+    if (!r.ok) throw new Error("サーバーがエラーを返しました（" + r.status + "）");
+    const total = +r.headers.get("content-length") || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length;
+      if (total) { $("barin").style.width = (got / total * 100) + "%"; msg("ダウンロード中… " + fmtSize(got) + " / " + fmtSize(total)); }
+      else msg("ダウンロード中… " + fmtSize(got));
+    }
+    const type = r.headers.get("content-type") || "";
+    let name = decodeURIComponent((new URL(raw).pathname.split("/").pop() || "動画").trim()) || "動画";
+    await saveBlob(new Blob(parts, { type: type.split(";")[0] }), name, new URL(raw).hostname);
+    $("url").value = ""; msg("保存しました。", "var(--ok)"); render();
+  } catch (e) {
+    const cors = e instanceof TypeError;
+    msg(cors ? "このURLからは直接保存できませんでした。\n（サイト側の制限＝CORS、またはURLが動画ファイルではない可能性があります。）\n動画ファイルを先にダウンロードしてから、「ファイルを選ぶ」で追加してください。" : "保存できませんでした：" + e.message, "var(--ng)");
+  } finally { $("getBtn").disabled = false; setTimeout(() => { $("bar").style.display = "none"; }, 800); }
+}
+
+$("getBtn").onclick = fromUrl;
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") fromUrl(); });
+$("file").onchange = e => { fromFiles([...e.target.files]); e.target.value = ""; };
+const dz = $("drop");
+["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("on"); }));
+["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("on"); }));
+dz.addEventListener("drop", e => fromFiles([...e.dataTransfer.files].filter(f => f.type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(f.name))));
+$("q").oninput = render;
+$("sortBtn").onclick = () => { sortNew = !sortNew; $("sortBtn").textContent = sortNew ? "新しい順" : "古い順"; render(); };
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+render();
+</script>
+</body>
+</html>
